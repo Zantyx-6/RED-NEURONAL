@@ -1,0 +1,61 @@
+@startuml Arquitectura del Sistema
+
+skinparam componentStyle uml2
+skinparam packageBackgroundColor #FAFAFA
+skinparam componentBackgroundColor #E3F2FD
+
+title Arquitectura del Sistema de Red Neuronal
+
+package "Capa de Presentación" {
+    [main.py] as main
+    note right of main : Orquestador principal\nCoorida todos los módulos
+}
+
+package "Capa de Visualización" <<Rectangle>> #FFF3E0 {
+    [plot_training.py] as plt_train
+    [plot_architecture.py] as plt_arch
+    [plot_activations.py] as plt_act
+}
+
+package "Capa de Modelo" <<Rectangle>> #E8F5E9 {
+    [neural_net.py] as nn
+    [train.py] as train
+    [predict.py] as pred
+    
+    note bottom of nn : Arquitectura Sequential\n128→64→32→1
+}
+
+package "Capa de Datos" <<Rectangle>> #E3F2FD {
+    [loader.py] as loader
+    [preprocess.py] as preproc
+    [api_client.py] as api
+}
+
+cloud "API Externa" {
+    [Exchange Rate API] as ext_api
+}
+
+database "Almacenamiento" {
+    [modelo.h5] as model_file
+}
+
+main --> plt_train
+main --> plt_arch
+main --> plt_act
+main --> train
+main --> pred
+main --> loader
+
+loader --> preproc
+loader --> api
+api --> ext_api : HTTP GET
+
+train --> nn
+pred --> nn
+train --> model_file : guardar
+
+plt_train ..> train : historial
+plt_arch ..> nn : modelo
+plt_act ..> nn : activaciones
+
+@enduml

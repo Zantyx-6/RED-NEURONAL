@@ -1,0 +1,62 @@
+@startuml Flujo de Entrenamiento y Prediccion
+
+skinparam activityBackgroundColor #E8F5E9
+skinparam activityBorderColor #4CAF50
+
+|Carga de Datos|
+start
+:ClienteAPI.obtener_datos_historicos();
+:Obtener DataFrame con fechas y tasas;
+
+|Preprocesamiento|
+:ProcesadorDatos.ajustar_transformar();
+note right: Normalización MinMax [0,1]
+:ProcesadorDatos.crear_secuencias();
+note right: Ventana deslizante de 30 valores
+
+|División|
+:Separar en entrenamiento (80%);
+:Separar en prueba (20%);
+note right: División temporal, sin shuffle
+
+|Construcción Modelo|
+:construir_modelo(forma_entrada);
+:Crear Sequential con capas Dense;
+:Compilar con Adam + MSE;
+
+|Entrenamiento|
+:Entrenador.entrenar();
+repeat
+    :Forward pass;
+    :Calcular pérdida MSE;
+    :Backpropagation;
+    :Actualizar pesos (Adam);
+    :Validar con datos de prueba;
+repeat while (épocas < 40)
+
+|Visualización|
+fork
+    :graficar_historial_entrenamiento();
+    note right: Loss y MAE
+fork again
+    :graficar_arquitectura_modelo();
+    note right: Resumen de capas
+fork again
+    :visualizar_activaciones();
+    note right: Salidas de capas ocultas
+end fork
+
+|Predicción|
+:Tomar última secuencia de prueba;
+:Predictor.predecir();
+:Predictor.transformar_inverso();
+note right: Convertir a escala original
+:Mostrar predicción;
+
+|Guardado|
+:Entrenador.guardar_modelo();
+note right: Archivo .h5
+
+stop
+
+@enduml

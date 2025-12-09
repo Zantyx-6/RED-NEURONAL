@@ -1,0 +1,76 @@
+@startuml Diagrama de Clases
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "src.data" {
+    class ClienteAPI {
+        - URL_BASE: str
+        - moneda_base: str
+        - moneda_destino: str
+        + obtener_tasa_actual(): float
+        + obtener_datos_historicos(dias: int): DataFrame
+    }
+    
+    class ProcesadorDatos {
+        - escalador: MinMaxScaler
+        - longitud_secuencia: int
+        + ajustar_transformar(datos): ndarray
+        + transformar(datos): ndarray
+        + transformar_inverso(datos): ndarray
+        + crear_secuencias(datos): tuple
+    }
+    
+    class CargadorDatos {
+        - api: ClienteAPI
+        - procesador: ProcesadorDatos
+        - tamano_prueba: float
+        - longitud_secuencia: int
+        + obtener_datos(): tuple
+    }
+}
+
+package "src.model" {
+    class Entrenador {
+        - modelo: Sequential
+        + entrenar(X_ent, y_ent, X_val, y_val, epocas, tamano_lote): History
+        + guardar_modelo(ruta: str): void
+    }
+    
+    class Predictor {
+        - modelo: Sequential
+        + predecir(datos_entrada): ndarray
+        + predecir_siguiente(ultima_secuencia, procesador): float
+    }
+}
+
+package "src.visualization" {
+    class PlotTraining <<module>> {
+        + graficar_historial_entrenamiento(historial): void
+    }
+    
+    class PlotArchitecture <<module>> {
+        + graficar_arquitectura_modelo(modelo, nombre_archivo): void
+    }
+    
+    class PlotActivations <<module>> {
+        + visualizar_activaciones(modelo, entrada_muestra, indice_capa): void
+    }
+}
+
+package "tensorflow.keras" {
+    class Sequential {
+        + fit()
+        + predict()
+        + save()
+        + summary()
+    }
+}
+
+CargadorDatos --> ClienteAPI : usa
+CargadorDatos --> ProcesadorDatos : usa
+Entrenador --> Sequential : entrena
+Predictor --> Sequential : usa
+Predictor ..> ProcesadorDatos : usa para inversión
+
+@enduml
